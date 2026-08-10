@@ -10,17 +10,7 @@ require 'rspec/rails'
 
 require 'capybara/rails'
 require 'capybara/rspec'
-begin
-  require 'capybara/poltergeist'
-  begin
-    require 'phantomjs'
-  rescue LoadError
-    # Optional dependency; fall back to PATH lookup if not available.
-  end
-rescue LoadError
-  # Newer Rails/Ruby stacks often omit Poltergeist/PhantomJS.
-  # Keep non-JS specs runnable without this optional driver.
-end
+require 'selenium/webdriver'
 require 'factories'
 require 'json_spec'
 require 'database_cleaner'
@@ -44,21 +34,16 @@ rescue ActiveRecord::PendingMigrationError => e
   exit 1
 end
 
-Capybara.javascript_driver =
-  if defined?(Capybara::Poltergeist)
-    begin
-      phantomjs_path = (defined?(Phantomjs) ? Phantomjs.path : nil)
-      Capybara.register_driver :poltergeist do |app|
-        options = phantomjs_path ? { phantomjs: phantomjs_path } : {}
-        Capybara::Poltergeist::Driver.new(app, options)
-      end
-      :poltergeist
-    rescue StandardError
-      :rack_test
-    end
-  else
-    :rack_test
-  end
+Capybara.register_driver :selenium_chrome_headless do |app|
+  options = Selenium::WebDriver::Chrome::Options.new
+  options.add_argument('--headless=new')
+  options.add_argument('--disable-dev-shm-usage')
+  options.add_argument('--no-sandbox')
+  options.add_argument('--window-size=1440,1200')
+  Capybara::Selenium::Driver.new(app, browser: :chrome, options: options)
+end
+
+Capybara.javascript_driver = :selenium_chrome_headless
 
 
 RSpec.configure do |config|

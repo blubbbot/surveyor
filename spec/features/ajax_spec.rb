@@ -26,7 +26,9 @@ describe "saving with ajax", js: true do
     response_set = start_survey('Everything')
     expect(page).to have_content("What is your favorite color?")
     within question("1") do
-      find("input[id$='string_value']").set("black")
+      input = find("input[id$='string_value']")
+      input.set("black")
+      input.send_keys(:tab)
     end
     wait_for_ajax
     expect(response_set.count).to eq(1)
@@ -72,6 +74,7 @@ describe "saving with ajax", js: true do
     expect(page).to have_content("What is the best color for a fire engine?")
     within question("fire_engine") do
       fill_in "Color", with: "red"
+      find_field("Color").send_keys(:tab)
     end
     wait_for_ajax
     expect(response_set.count).to eq(1)
@@ -82,6 +85,7 @@ describe "saving with ajax", js: true do
     expect(page).to have_content("Please compose a poem about a color")
     within question("color_poem") do
       fill_in "Poem", with: "green, nature's color, you're not easy, but that's why you're worth it"
+      find_field("Poem").send_keys(:tab)
     end
     wait_for_ajax
     expect(response_set.count).to eq(1)
@@ -133,7 +137,7 @@ describe "saving with ajax", js: true do
 
     # FIXME
     puts "****** this fails but if you look at the screenshot it is actually there ******"
-    page.save_screenshot(File.join(Rails.root, "tmp", "grid.png"), :full => true)
+    page.save_screenshot(File.join(Rails.root, "tmp", "grid.png"))
     within( grid_row("weddings")) { choose "interested" }
 
     wait_for_ajax
@@ -150,7 +154,10 @@ describe "saving with ajax", js: true do
       click_button "+ add row"
       within( question("relation", 1)){ select "Parent", from: "Relation" }
       within( question("name", 1)){ fill_in "Name", with: "Dad" }
-      within( question("quality", 1)){ fill_in "Quality of your relationship", with: "great" }
+      within( question("quality", 1)) do
+        fill_in "Quality of your relationship", with: "great"
+        find_field("Quality of your relationship").send_keys(:tab)
+      end
     end
     wait_for_ajax
     expect(response_set.count).to eq(6)
@@ -161,6 +168,7 @@ describe "saving with ajax", js: true do
     expect(page).to have_content("What is your home phone number?")
     within question("home_phone") do
       fill_in "phone", with: "1234567890"
+      find_field("phone").send_keys(:tab)
     end
     wait_for_ajax
     expect(response_set.count).to eq(1)
@@ -172,6 +180,7 @@ describe "saving with ajax", js: true do
     expect(page).to have_content("What is your cell phone number?")
     within question("cell_phone") do
       fill_in "phone", with: "1a2b3c4d5e6f7g8h9i0"
+      find_field("phone").send_keys(:tab)
     end
     wait_for_ajax
     expect(response_set.count).to eq(1)
@@ -183,6 +192,7 @@ describe "saving with ajax", js: true do
     expect(page).to have_content("What is your home phone number?")
     within question("favorite_letters") do
       fill_in "letters", with: "1a2b3c4d5e6f7g8h9i0"
+      find_field("letters").send_keys(:tab)
     end
     wait_for_ajax
     expect(response_set.count).to eq(1)
@@ -207,4 +217,3 @@ describe "saving with ajax", js: true do
     expect(checkbox("heat2", "neg_2").disabled?).to be_truthy
   end
 end
-
